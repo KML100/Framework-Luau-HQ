@@ -22,4 +22,4 @@ end
 
 return MyTable
 
-AND WOWE! We have achieved OOP but with many lines less of boilerplate. Anyways, there is much more to discover however I am too lazy to tell you all of that. Some key notes include, True Parallel Execution, Parallel Entity Component System, Encapsulation in OS with key flags and over ten other services. Have fun! 
+AND WOWE! We have achieved OOP but with many lines less of boilerplate. Anyways, there is much more to discover however I am too lazy to tell you all of that. Some key notes include, True Parallel Execution, Parallel Entity Component System, Encapsulation with ObjectService with key flags and over ten other services and primitives to improve your development flow. Have fun with this, because I am not explaining all of this to you or documenting it! 
