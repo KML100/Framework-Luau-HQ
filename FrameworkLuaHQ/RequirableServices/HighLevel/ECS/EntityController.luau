@@ -118,7 +118,7 @@ EntityController["<IL>_GetOnlyArchetypeWithBuffer"] = function(self :SelfType, A
 		for Iteration=0, GetMaxBit32Iterations(ArcheTypeIdBuffer, MatchBufferSize) do
 
 			local MatchBit32, CheckBit32 = GetComparisonBit32(ArcheTypeMatchBuffer, ArcheTypeIdBuffer, Iteration)
-			if bit32.bxor(MatchBit32, CheckBit32) == 0 then continue end --// If all bits same then
+			if bit32.bxor(MatchBit32, CheckBit32) == 0 then continue end
 
 			Selected = false
 
@@ -201,17 +201,23 @@ EntityController["<IL>_GetAllArchetypeEntiesWithBuffer"] = function(self :SelfTy
 
 	local MatchedArcheTypes = {}
 	for ArchetypeId, Archetype in pairs(Archetypes) do
-
+		
 		local ArcheTypeIdBuffer = Archetype.ArchetypeIdBuffer
-		for Iteration=0, GetMaxBit32Iterations(ArcheTypeIdBuffer, MatchBufferSize) do
+		local IsMatch = true
 
+		for Iteration = 0, GetMaxBit32Iterations(ArcheTypeIdBuffer, MatchBufferSize) do
 			local MatchBit32, CheckBit32 = GetComparisonBit32(ArcheTypeMatchBuffer, ArcheTypeIdBuffer, Iteration)
-			if bit32.bor(MatchBit32, CheckBit32) == 0 then continue end --// If not any bits same
-
-			MatchedArcheTypes[ArchetypeId] = Archetype.Entities 
-
+			
+			if bit32.band(MatchBit32, CheckBit32) == MatchBit32 then continue end
+				
+			IsMatch = false
+			
 			break
 		end
+
+		if not IsMatch then continue end
+		
+		MatchedArcheTypes[ArchetypeId] = Archetype.Entities
 	end
 
 	return MatchedArcheTypes
@@ -224,6 +230,18 @@ EntityController["<I>QueryWith"] = function(self :SelfType, ComponentNames :{str
 	local Archetypes = self:_GetAllArchetypeEntiesWithBuffer(ArchetypeIdBuffer)	
 
 	return Archetypes
+end
+
+EntityController["<I>EditEntity"] = function(self :SelfType, EntityId, ComponentValues)
+	
+	local PathData = self._EntityPathData
+	local EntityPathData = PathData[EntityId] 
+	local EntityArchetype = self._Archetypes[EntityPathData.ArchetypeId]
+	local Entity = EntityArchetype.Entities[EntityPathData.EntityIndex]
+	
+	for Key, Value in pairs(ComponentValues) do
+		Entity[Key] = Value
+	end
 end
 
 return EntityController

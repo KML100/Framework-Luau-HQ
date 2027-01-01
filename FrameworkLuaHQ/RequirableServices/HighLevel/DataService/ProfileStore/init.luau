@@ -75,7 +75,9 @@ end
 ProfileStore["<I>InspectProfile"] = function(self :SelfType, UserId :string)
 	local DataFieldInstance = self._DataFieldInstance
 	
-	return DataFieldInstance:GetAsyncData(UserId, nil)
+	local _, PlayerData = DataFieldInstance:GetAsyncData(UserId, nil)
+	
+	return PlayerData
 end
 
 return ProfileStore

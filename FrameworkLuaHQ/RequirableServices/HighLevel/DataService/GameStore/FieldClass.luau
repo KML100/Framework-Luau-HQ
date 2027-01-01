@@ -34,7 +34,7 @@ local function EncodeData(...)
 end
 
 local function UpdateAction(DataStore, Key, Callback)
-	DataStore:UpdateAsync(Key, function(CurrentData) -- sometimes does not get called when closing, not 
+	DataStore:UpdateAsync(Key, function(CurrentData)
 		return EncodeData(Callback(DecodeData(CurrentData)))
 	end)
 end

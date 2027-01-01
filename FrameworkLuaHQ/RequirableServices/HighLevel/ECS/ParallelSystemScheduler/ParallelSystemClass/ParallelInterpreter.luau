@@ -31,17 +31,27 @@ function ParallelInterpreter.Main(MainContainer)
 	
 	local RequiredSystem = require(ParallelSystem)
 	
+	local ParallelProcessName = "ParallelProcess::"..ParallelSystem:GetAttribute("ScriptName")
+	local HasInitialized = false
 	Connection = RunService.Stepped:ConnectParallel(function(_, DeltaTime)
 		
 		local Memory = MainContainer.Memory
+		if not Memory.AllEntities or not Memory.SharedMemory or not Memory.OwnEntities then return end
 		
 		local SystemContainer = {
-			AllEntities = Memory.AllEntities or {},
-			SharedMemory = Memory.SharedMemory or {},
-			OwnEntities = Memory.OwnEntities or {},
+			AllEntities = Memory.AllEntities,
+			SharedMemory = Memory.SharedMemory,
+			OwnEntities = Memory.OwnEntities,
 		}
-
+		
+		if not HasInitialized then
+			HasInitialized = true
+			RequiredSystem:Initialize(SystemContainer)
+		end
+		
+		debug.profilebegin(ParallelProcessName)
 		RequiredSystem:Update(SystemContainer, DeltaTime)
+		debug.profileend()
 	end)
 end
 

@@ -26,6 +26,13 @@ type SelfType = {
 	_UniqueElements :{},
 }
 
+local function CheckIndex(CheckedInstance: Instance, Index: string)
+	local Success, Return = pcall(function()
+		return (CheckedInstance)[Index]
+	end)
+	return Success ,Success and typeof(Return) == "function"
+end
+
 local function CreateInstanceContainer(InstanceName :string?, OldInstance :Instance?)
 
 	local MetaTable = {}
@@ -42,8 +49,11 @@ local function CreateInstanceContainer(InstanceName :string?, OldInstance :Insta
 			end
 		end
 		
+		local HasIndex, IsFunction = CheckIndex(NewInstance, Index)
+		if not HasIndex then return nil end
+		
 		local InstanceIndex = NewInstance[Index]
-		if not (type(InstanceIndex) == "function") then return InstanceIndex end
+		if HasIndex and not IsFunction then return InstanceIndex end
 
 		return function(_, ...)
 			return InstanceIndex(NewInstance, ...)
@@ -100,20 +110,23 @@ end
 
 InterfaceService["<I>LoadExisting"] = function(self :SelfType, OldInstance :Instance, IncludeDescendants :boolean)
 
-	InsertToElements(self, OldInstance.Name,  CreateInstanceContainer(nil, OldInstance))
+	local NewElement = CreateInstanceContainer(nil, OldInstance)
+	InsertToElements(self, OldInstance.Name, NewElement)
 	
 	if not IncludeDescendants then return end
 	
 	for _, Descendant in pairs(OldInstance:GetDescendants()) do
 		self:LoadExisting(Descendant, false)
 	end
+	
+	return NewElement
 end
 
 InterfaceService["<I>CloneFrom"] = function(self :SelfType, FromInstance :Instance, Parent :Instance?)
 	local Clone = FromInstance:Clone()
 	if Parent then Clone.Parent = Parent else Clone.Parent = self._ScreenGUI end
 	
-	self:LoadExisting(Clone, true)
+	return self:LoadExisting(Clone, true)
 end
 
 InterfaceService["<I>SearchForUnique"] = function(self :SelfType, ElementName :string)

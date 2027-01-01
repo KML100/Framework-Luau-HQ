@@ -57,11 +57,9 @@ function ProfileClass.New(Player)
 end
 
 local function UpdatePlayerData(self :SelfType, HasOpenProfile)
-	self._DataFieldInstance:GetSetAtomicData(self._Player.UserId, function(_,_)
-		
-		print(self._PlayerData) -- debug
-		
-		return self._PlayerData, {HasOpenProfile = HasOpenProfile, LastSeen = os.time()}
+	self._DataFieldInstance:GetSetAtomicData(self._Player.UserId, function(_,_)	
+		print("SAVED DATA: ", self._PlayerData)
+		return {HasOpenProfile = HasOpenProfile, LastSeen = os.time()}, self._PlayerData
 	end)
 end
 
@@ -70,8 +68,8 @@ ProfileClass["<M>Initialize"] = function(self :SelfType)
 	local DataFieldInstance = self._DataFieldInstance
 	local Player = self._Player
 
-	DataFieldInstance:GetSetAtomicData(Player.UserId, function(SavedPlayerData, ActivityData)
-		
+	DataFieldInstance:GetSetAtomicData(Player.UserId, function(ActivityData, SavedPlayerData)
+	
 		if not ActivityData then ActivityData = {HasOpenProfile = false, LastSeen = 0} end
 		if not SavedPlayerData then self._NewProfile = true end
 		
@@ -79,9 +77,7 @@ ProfileClass["<M>Initialize"] = function(self :SelfType)
 		local LastSeen = ActivityData.LastSeen
 		
 		local IsInActiveWindow = (os.time() - LastSeen) < ACTIVE_PROFILE_TIMEFRAME
-		if HasOpenProfile and IsInActiveWindow then Player:Kick(ConfigService.KICK_MESSAGE_ACTIVE_PROFILE) return true, LastSeen end
-
-		print("Loaded Player Data: ", SavedPlayerData)  -- debug
+		if HasOpenProfile and IsInActiveWindow then Player:Kick(ConfigService.KICK_MESSAGE_ACTIVE_PROFILE) return {HasOpenProfile = HasOpenProfile, LastSeen = LastSeen}, SavedPlayerData end
 
 		ActivityData.LastSeen = os.clock()
 		ActivityData.HasOpenProfile = true
@@ -91,7 +87,7 @@ ProfileClass["<M>Initialize"] = function(self :SelfType)
 		
 		self._LoadSignal:Fire()
 	
-		return SavedPlayerData, ActivityData
+		return ActivityData, SavedPlayerData
 	end, function()
 		self._LoadSignal:Fire()
 	end)
@@ -131,7 +127,7 @@ ProfileClass["<I>Close"] = function(self :SelfType)
 	if self._ProfileClosed then return end
 	self._ProfileClosed = true
 	
-	if not self._ProfileOpen then self._LoadSignal:SpinYield() end
+	if not self._ProfileOpen then return end
 	
 	UpdatePlayerData(self, false)
 end

@@ -99,6 +99,7 @@ SerialSystemScheduler["<M>Initialize"] = function(self :SelfType)
 	--// Main Update Connection
 	self._UpdateConnection = ScheduleService("PrePhysics")(function(_, DeltaTime)
 		for _, System in pairs(Systems) do
+			debug.profilebegin("SerialProcess::"..System.SystemName)
 			System:UpdateFunction(System.SystemContainer, DeltaTime)
 		end
 	end, 10, true)
@@ -128,8 +129,11 @@ SerialSystemScheduler["<I>Add"] = function(self :SelfType, SystemModule :ModuleS
 	SystemContainer.AllEntities = Entities
 	SystemContainer.OwnEntities = Entities
 	SystemContainer.SharedMemory = {}
+	SystemContainer.ECS = self._ECS
 	
 	local System = {
+		
+		SystemName = SystemModule.Name,
 		
 		UpdateFunction = RequiredSystemModule.Update,
 		SystemContainer = SystemContainer,
@@ -139,6 +143,10 @@ SerialSystemScheduler["<I>Add"] = function(self :SelfType, SystemModule :ModuleS
 		UsedArchetypeIds = UsedArchetypeIds,
 		UsedComponents = UsedComponents, 
 	}
+	
+	if RequiredSystemModule.Initialize then
+		RequiredSystemModule:Initialize(SystemContainer)
+	end
 	
 	local SystemId = InternalService:NewUUID()
 	self._Systems[SystemId] = System

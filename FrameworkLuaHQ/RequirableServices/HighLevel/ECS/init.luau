@@ -64,6 +64,7 @@ ECS["<I>RemoveComponent"] = function(self :SelfType, ComponentName :string)
 end
 
 ECS["<I>AddSystem"] = function(self :SelfType, System :ModuleScript, SystemConfig)
+	
 	if SystemConfig.Parallel then
 		return self.ParallelSystemScheduler:Add(System, SystemConfig)
 	else
@@ -76,7 +77,11 @@ ECS["<I>RemoveSystem"] = function(self :SelfType, SystemId :string)
 	self.ParallelSystemScheduler:Remove(SystemId)
 end
 
-ECS["<I>ApplyEffect "] = function(self :SelfType, Callback :()->(), ComponentNames :{string})
+ECS["<I>EditEntity"] = function(self :SelfType, EntityId, ComponentValues :{[string] :any})
+	self.EntityController:EditEntity(EntityId, ComponentValues)
+end
+
+ECS["<I>ApplyEffect"] = function(self :SelfType, Callback :()->(), ComponentNames :{string})
 	self.SerialSystemScheduler:ApplyEffect(Callback, ComponentNames)
 end
 

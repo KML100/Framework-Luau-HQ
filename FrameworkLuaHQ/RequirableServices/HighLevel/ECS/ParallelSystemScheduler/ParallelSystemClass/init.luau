@@ -107,8 +107,12 @@ ParallelSystemClass["<IL>_CreateActor"] = function(self :SelfType)
 	local NewActorInstance = ExecutorService(ParallelInterpreterPath, Memory)
 
 	local NewSystemModule = SystemModule:Clone()
+	
+	NewSystemModule:SetAttribute("ScriptName", SystemModule.Name)
+	
 	NewSystemModule.Name = SYSTEM_MODULE_NAME
 	NewSystemModule.Parent = NewActorInstance:GetModule()
+	
 
 	local PartialIndex = InternalService:NewUUID()
 	local Index = InternalService:NewUUID()

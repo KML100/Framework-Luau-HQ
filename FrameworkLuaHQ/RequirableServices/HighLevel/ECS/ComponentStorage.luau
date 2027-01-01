@@ -64,7 +64,7 @@ ComponentStorage["<I>Add"] = function(self :SelfType, ComponentName :string, Com
 		ComponentBitIndex = ComponentBitIndex,
 		AmountInUse = 0,
 	}
-	
+
 	self._ActiveComponents[ComponentName] = NewActiveComponent
 end
 
